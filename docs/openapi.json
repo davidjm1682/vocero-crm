@@ -167,6 +167,19 @@
         }
       }
     },
+    "/api/bot/propiedades/foto": {
+      "post": {
+        "summary": "Mandar al cliente la foto de una propiedad",
+        "description": "Envía como imagen, por el canal de la conversación, la foto cargada en el catálogo. El cerebro solo manda ids: el enlace sale de la base de datos. Sin foto del ambiente pedido, manda la principal (`ambiente` lo dice).",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["conversationId", "propiedadId"], "properties": { "conversationId": { "type": "string" }, "propiedadId": { "type": "string" }, "ambiente": { "type": "string", "enum": ["portada", "living", "dormitorio", "cocina"] } } } } } },
+        "responses": {
+          "200": { "description": "Enviada", "content": { "application/json": { "schema": { "type": "object", "properties": { "messageId": { "type": "string" }, "ambiente": { "type": "string" } } } } } },
+          "404": { "description": "No existe la conversación o la propiedad, o no tiene fotos (`sin_foto`)." },
+          "409": { "description": "`ai_paused`, `window_closed` o `sandbox_violation`." },
+          "422": { "$ref": "#/components/responses/Invalido" }
+        }
+      }
+    },
     "/api/bot/availability": {
       "get": {
         "summary": "Horarios para ofrecer (con la agenda encendida)",
