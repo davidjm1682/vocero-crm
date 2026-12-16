@@ -1761,3 +1761,26 @@ export const propiedad = pgTable(
   },
   (t) => [index("propiedad_org_busqueda_idx").on(t.organizationId, t.operacion, t.comuna)]
 );
+
+/* ============================================================
+ * Avisos — correos al equipo y recordatorios al cliente
+ * ============================================================ */
+
+/**
+ * Qué avisos ya salieron, para que ninguno se repita al reiniciar el proceso
+ * ni cuando dos barridos se cruzan. La `clave` dice qué aviso fue
+ * (`visita:<id>`, `recordatorio:<id>`, `resumen:<AAAA-MM-DD>`…); la llave
+ * única es el cerrojo.
+ */
+export const avisoEnviado = pgTable(
+  "aviso_enviado",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    clave: text("clave").notNull(),
+    sentAt: timestamp("sent_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("aviso_enviado_org_clave_uq").on(t.organizationId, t.clave)]
+);

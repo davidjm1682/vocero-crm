@@ -54,6 +54,8 @@ const prefixes = {
   iaVuelta: "iav",
   // Propiedades — catálogo de la inmobiliaria
   propiedad: "prop",
+  // Avisos enviados (correo al equipo, recordatorios)
+  avisoEnviado: "avi",
 } as const;
 
 export type IdKind = keyof typeof prefixes;

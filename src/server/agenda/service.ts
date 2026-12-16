@@ -3,6 +3,7 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import { labelInTz } from "@/lib/time/slots";
+import { avisarVisitaAgendada } from "@/server/avisos/notificar";
 import { CONNECTOR_META, type ConnectorId } from "@/lib/agenda-connectors";
 import {
   computeAvailability,
@@ -240,6 +241,8 @@ export async function createSessionBooking(input: {
     type: "booking.updated",
     data: { bookingId: delivered.id },
   });
+  // Correo al equipo; sin esperarlo y sin que pueda tumbar la cita.
+  void avisarVisitaAgendada(input.organizationId, delivered.id);
 
   return {
     booking: delivered,

@@ -246,6 +246,13 @@
       "when": 1797387392617,
       "tag": "0034_propiedades",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797389950765,
+      "tag": "0035_avisos",
+      "breakpoints": true
     }
   ]
 }

@@ -35,6 +35,18 @@ export const envSchema = z.object({
   // Ej.: CHANNELS=whatsapp,instagram,messenger. Sin ella, la instancia es solo
   // WhatsApp y las superficies de los demas canales responden 404.
   CHANNELS: z.string().optional(),
+  // Avisos: correo al equipo (visita agendada, caso derivado, resumen diario) y
+  // recordatorio de visita al cliente. Sin SMTP_HOST o sin NOTIFY_EMAIL no se
+  // manda ningún correo. NOTIFY_EMAIL admite varias direcciones separadas por coma.
+  AVISOS: z.string().optional(),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.string().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+  NOTIFY_EMAIL: z.string().optional(),
+  REMINDER_HOURS_BEFORE: z.string().optional(),
+  SUMMARY_HOUR: z.string().optional(),
   // 015: motor de agenda. Apagado por defecto — sin el, toda la superficie de
   // agenda responde 404 y la UI no la menciona. Ej.: AGENDA=on
   AGENDA: z.string().optional(),
