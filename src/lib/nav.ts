@@ -141,6 +141,8 @@ export function settingsSections({
     { href: "/settings/templates", label: "Plantillas" },
     // 049 — lo que el equipo inserta con «/atajo» en la Bandeja.
     { href: "/settings/quick-replies", label: "Respuestas rápidas" },
+    // Catálogo que el asistente consulta para ofrecer propiedades reales.
+    { href: "/settings/propiedades", label: "Propiedades" },
     { href: "/settings/team", label: "Equipo" },
   ];
   if (atribucion) negocio.push({ href: "/settings/ads", label: "Anuncios" });

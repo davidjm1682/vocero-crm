@@ -146,6 +146,27 @@
         }
       }
     },
+    "/api/bot/propiedades": {
+      "get": {
+        "summary": "Buscar propiedades del catálogo (solo disponibles)",
+        "description": "Búsqueda para ofrecer propiedades reales. Cada resultado trae `costoMensualTotalClp` (arriendo + gastos comunes, calculado aquí; null si no se puede) y `avisos` con lo que el agente no debe asumir. Lista vacía = no hay: decirlo con honestidad. El tope de precio solo compara propiedades de la misma `moneda`.",
+        "parameters": [
+          { "name": "id", "in": "query", "schema": { "type": "string" } },
+          { "name": "operacion", "in": "query", "schema": { "type": "string", "enum": ["arriendo", "venta"] } },
+          { "name": "comuna", "in": "query", "description": "Sin distinguir acentos ni mayúsculas.", "schema": { "type": "string" } },
+          { "name": "tipo", "in": "query", "schema": { "type": "string" } },
+          { "name": "precio_max", "in": "query", "schema": { "type": "integer" } },
+          { "name": "moneda", "in": "query", "schema": { "type": "string", "enum": ["CLP", "UF"] } },
+          { "name": "dormitorios_min", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limite", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Propiedades", "content": { "application/json": { "schema": { "type": "object", "properties": { "propiedades": { "type": "array", "items": { "type": "object", "additionalProperties": true } }, "total": { "type": "integer" } } } } } },
+          "409": { "$ref": "#/components/responses/SinOrganizacion" },
+          "422": { "$ref": "#/components/responses/Invalido" }
+        }
+      }
+    },
     "/api/bot/availability": {
       "get": {
         "summary": "Horarios para ofrecer (con la agenda encendida)",

@@ -1719,3 +1719,45 @@ export const messageReaction = pgTable(
     index("message_reaction_conv_idx").on(t.organizationId, t.conversationId),
   ]
 );
+
+/* ============================================================
+ * Propiedades — catálogo de una inmobiliaria
+ * ============================================================ */
+
+/**
+ * Las propiedades que el agente puede ofrecer. Las carga y edita quien
+ * configura; el cerebro las consulta por `GET /api/bot/propiedades` y nunca
+ * inventa un precio, un gasto común ni una foto que no esté aquí.
+ */
+export const propiedad = pgTable(
+  "propiedad",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    nombre: text("nombre").notNull(),
+    operacion: text("operacion", { enum: ["arriendo", "venta"] }).notNull(),
+    tipo: text("tipo", { enum: ["Departamento", "Casa", "Oficina", "Terreno", "Otro"] }).notNull(),
+    comuna: text("comuna").notNull(),
+    direccion: text("direccion"),
+    /** En la unidad de `moneda`: pesos o UF, siempre enteros. */
+    precio: integer("precio").notNull(),
+    moneda: text("moneda", { enum: ["CLP", "UF"] }).notNull().default("CLP"),
+    /** Gastos comunes mensuales en pesos; null = no informado. */
+    gastosComunes: integer("gastos_comunes"),
+    dormitorios: integer("dormitorios"),
+    banos: integer("banos"),
+    metros: integer("metros"),
+    descripcion: text("descripcion"),
+    fotoPortada: text("foto_portada"),
+    fotoLiving: text("foto_living"),
+    fotoDormitorio: text("foto_dormitorio"),
+    fotoCocina: text("foto_cocina"),
+    /** Apagada, el agente no la ofrece (arrendada, vendida o en pausa). */
+    disponible: boolean("disponible").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("propiedad_org_busqueda_idx").on(t.organizationId, t.operacion, t.comuna)]
+);

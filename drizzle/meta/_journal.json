@@ -239,6 +239,13 @@
       "when": 1795613601318,
       "tag": "0033_whatsapp_por_zernio",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797387392617,
+      "tag": "0034_propiedades",
+      "breakpoints": true
     }
   ]
 }

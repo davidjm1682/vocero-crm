@@ -52,6 +52,8 @@ const prefixes = {
   messageReaction: "rx",
   // 076 — la IA volvió sola a una conversación en pausa
   iaVuelta: "iav",
+  // Propiedades — catálogo de la inmobiliaria
+  propiedad: "prop",
 } as const;
 
 export type IdKind = keyof typeof prefixes;
