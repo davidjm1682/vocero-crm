@@ -47,6 +47,7 @@ export const envSchema = z.object({
   NOTIFY_EMAIL: z.string().optional(),
   REMINDER_HOURS_BEFORE: z.string().optional(),
   SUMMARY_HOUR: z.string().optional(),
+  REMINDER_TEMPLATE: z.string().optional(),
   // 015: motor de agenda. Apagado por defecto — sin el, toda la superficie de
   // agenda responde 404 y la UI no la menciona. Ej.: AGENDA=on
   AGENDA: z.string().optional(),

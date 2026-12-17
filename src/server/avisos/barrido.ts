@@ -9,9 +9,8 @@ import {
   fechaHoraLocal,
   horaDelDia,
   soloHoraLocal,
-  textoRecordatorio,
 } from "@/server/avisos/formato";
-import { SendError, sendText } from "@/server/inbox/send";
+import { enviarRecordatorio } from "@/server/avisos/recordatorio";
 
 /**
  * Trabajo en segundo plano de los avisos: recordatorio de visita al cliente y
@@ -59,18 +58,20 @@ export async function recordatorios(ahora = new Date()): Promise<number> {
     if (!(await reservarAviso(f.organizationId, clave))) continue;
     try {
       const tz = (await getSettings(f.organizationId)).timezone;
-      await sendText({
-        conversationId: f.conversationId!,
+      await enviarRecordatorio({
         organizationId: f.organizationId,
-        text: textoRecordatorio(f.nombre ?? "", f.scheduledAt, tz),
-        aiGenerated: true,
+        conversationId: f.conversationId!,
+        nombre: f.nombre ?? "",
+        cuando: f.scheduledAt,
+        timezone: tz,
       });
       enviados++;
     } catch (err) {
-      // Ventana de 24 h cerrada u otro fallo de envío: el cliente no recibió
+      // Ventana cerrada sin plantilla aprobada, u otro fallo de envío: el cliente no recibió
       // el recordatorio. Se avisa al equipo para que lo haga a mano; la clave
       // queda reservada para no insistir cada 5 minutos.
-      const motivo = err instanceof SendError ? err.message : "error de envío";
+      const motivo = err instanceof Error ? err.message : "error de envío";
+      console.error(`[avisos] recordatorio de ${f.id} no salió: ${motivo}`);
       const tz = (await getSettings(f.organizationId)).timezone;
       await enviarCorreo(
         `No se pudo recordar la visita a ${f.nombre ?? "un cliente"}`,
