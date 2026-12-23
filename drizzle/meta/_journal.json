@@ -253,6 +253,13 @@
       "when": 1797389950765,
       "tag": "0035_avisos",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798034699977,
+      "tag": "0036_propiedad_en_cita",
+      "breakpoints": true
     }
   ]
 }

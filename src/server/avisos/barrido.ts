@@ -35,6 +35,7 @@ export async function recordatorios(ahora = new Date()): Promise<number> {
       scheduledAt: schema.booking.scheduledAt,
       conversationId: schema.booking.conversationId,
       nombre: schema.contact.name,
+      propiedad: schema.booking.propiedad,
     })
     .from(schema.booking)
     .leftJoin(schema.contact, eq(schema.contact.id, schema.booking.contactId))
@@ -64,6 +65,7 @@ export async function recordatorios(ahora = new Date()): Promise<number> {
         nombre: f.nombre ?? "",
         cuando: f.scheduledAt,
         timezone: tz,
+        propiedad: f.propiedad,
       });
       enviados++;
     } catch (err) {

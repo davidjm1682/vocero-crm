@@ -18,12 +18,13 @@ export async function enviarRecordatorio(v: {
   nombre: string;
   cuando: Date;
   timezone: string;
+  propiedad?: string | null;
 }): Promise<"texto" | "plantilla"> {
   try {
     await sendText({
       conversationId: v.conversationId,
       organizationId: v.organizationId,
-      text: textoRecordatorio(v.nombre, v.cuando, v.timezone),
+      text: textoRecordatorio(v.nombre, v.cuando, v.timezone, v.propiedad),
       aiGenerated: true,
     });
     return "texto";

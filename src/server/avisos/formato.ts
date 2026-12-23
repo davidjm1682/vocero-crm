@@ -37,8 +37,13 @@ export function horaDelDia(d: Date, timezone: string): number {
   ) % 24;
 }
 
-export function textoRecordatorio(nombre: string, cuando: Date, timezone: string): string {
+export function textoRecordatorio(
+  nombre: string,
+  cuando: Date,
+  timezone: string,
+  propiedad?: string | null
+): string {
   const primer = nombre.trim().split(/\s+/)[0] || "";
   const saludo = primer ? `Hola ${primer} 👋` : "Hola 👋";
-  return `${saludo} Te recordamos tu visita de ${fechaHoraLocal(cuando, timezone)}. Si necesitas cambiarla o cancelarla, responde este mensaje.`;
+  return `${saludo} Te recordamos tu visita ${propiedad ? `a ${propiedad}, ` : "de "}${fechaHoraLocal(cuando, timezone)}. Si necesitas cambiarla o cancelarla, responde este mensaje.`;
 }

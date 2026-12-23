@@ -91,6 +91,8 @@ export async function createSessionBooking(input: {
   /** Camino manual del operador. */
   contactId?: string | null;
   notes?: string | null;
+  /** Qué propiedad se va a visitar. */
+  propiedad?: string | null;
   /**
    * true ⇒ exige que el instante figure entre los ofrecidos a la conversación
    * (agente/bot). El operador elige de la disponibilidad que está viendo, así
@@ -200,6 +202,7 @@ export async function createSessionBooking(input: {
         connector: settings.connector,
         isTest,
         notes: input.notes ?? null,
+        propiedad: input.propiedad?.trim() || null,
       })
       .returning();
     booking = inserted[0]!;

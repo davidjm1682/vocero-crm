@@ -168,7 +168,7 @@ export function BookingDrawer({
           </section>
 
           {/* Con quién y dónde (la nota de un bloqueo ya es su título) */}
-          {((b.contact && b.conversationId) || b.meetingLink || (b.notes && isSession)) && (
+          {((b.contact && b.conversationId) || b.meetingLink || ((b.notes || b.propiedad) && isSession)) && (
             <section className="space-y-2 border-b p-4">
               {b.contact && b.conversationId && (
                 <Link
@@ -192,6 +192,12 @@ export function BookingDrawer({
                 <p className="text-xs text-text-3">
                   Mueve y cancela desde Vocero: los cambios hechos en Google Calendar no se importan.
                 </p>
+              )}
+              {b.propiedad && isSession && (
+                <div>
+                  <p className="kicker mb-1">Propiedad a visitar</p>
+                  <p className="text-sm text-text-2">{b.propiedad}</p>
+                </div>
               )}
               {b.notes && isSession && (
                 <div>

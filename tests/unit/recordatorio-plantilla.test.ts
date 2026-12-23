@@ -63,4 +63,9 @@ describe("recordatorio de visita", () => {
     await expect(enviarRecordatorio(visita)).rejects.toThrow("caído");
     expect(m.sendTemplate).not.toHaveBeenCalled();
   });
+
+  it("nombra la propiedad cuando la visita la tiene", async () => {
+    await enviarRecordatorio({ ...visita, propiedad: "Casa 3D2B en La Reina" });
+    expect(m.sendText.mock.calls[0]![0].text).toContain("visita a Casa 3D2B en La Reina,");
+  });
 });
