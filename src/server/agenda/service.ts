@@ -24,6 +24,7 @@ import {
 } from "@/server/agenda/connectors";
 import { ConnectorError } from "@/server/agenda/connectors/types";
 import { moveLeadToStage } from "@/server/leads/stage-history";
+import { destinoPorVisita, type HitoVisita } from "@/server/agenda/etapa-destino";
 import { publish } from "@/server/events/bus";
 
 /**
@@ -232,7 +233,8 @@ export async function createSessionBooking(input: {
   await advanceLeadStage(
     input.organizationId,
     contactId,
-    input.source === "ai" ? "bot" : "dueno"
+    input.source === "ai" ? "bot" : "dueno",
+    "agendada"
   ).catch((err) => {
     console.warn(`[agenda] avance de etapa falló: ${err}`);
   });
@@ -465,6 +467,17 @@ export async function markBookingStatus(input: {
     }
     throw err;
   }
+  // Marcar la visita como realizada mueve al lead; no puede revertir la marca.
+  if (input.status === "realizada" && booking.contactId) {
+    await advanceLeadStage(
+      input.organizationId,
+      booking.contactId,
+      "dueno",
+      "realizada"
+    ).catch((err) => {
+      console.warn(`[agenda] avance de etapa falló: ${err}`);
+    });
+  }
   publish(input.organizationId, {
     type: "booking.updated",
     data: { bookingId: booking.id },
@@ -689,8 +702,8 @@ async function getContactName(
 }
 
 /**
- * El lead avanza a la siguiente etapa abierta al agendar — solo hacia adelante,
- * nunca retrocede.
+ * El lead avanza según lo que pasa con su visita (ver `destinoPorVisita`) —
+ * solo hacia adelante, nunca retrocede.
  *
  * Pasa por `moveLeadToStage`, la única puerta que puede escribir `stage_id`:
  * mover el lead y registrar el movimiento en la bitácora son la misma
@@ -700,7 +713,8 @@ async function getContactName(
 async function advanceLeadStage(
   organizationId: string,
   contactId: string,
-  source: "bot" | "dueno"
+  source: "bot" | "dueno",
+  hito: HitoVisita
 ): Promise<void> {
   const db = getDb();
   const leads = await db
@@ -720,6 +734,7 @@ async function advanceLeadStage(
   const stages = await db
     .select({
       id: schema.pipelineStage.id,
+      name: schema.pipelineStage.name,
       position: schema.pipelineStage.position,
       kind: schema.pipelineStage.kind,
     })
@@ -727,15 +742,13 @@ async function advanceLeadStage(
     .where(scoped(schema.pipelineStage.organizationId, organizationId))
     .orderBy(asc(schema.pipelineStage.position));
 
-  const currentIdx = stages.findIndex((s) => s.id === lead.stageId);
-  if (currentIdx < 0) return;
-  const nextOpen = stages.find((s, i) => i > currentIdx && s.kind === "open");
-  if (!nextOpen) return; // ya está en la última etapa abierta (o en un ancla)
+  const destino = destinoPorVisita(stages, lead.stageId, hito);
+  if (!destino) return;
 
   await moveLeadToStage({
     organizationId,
     leadId: lead.id,
-    toStageId: nextOpen.id,
+    toStageId: destino,
     source,
     extra: { lastActivityAt: new Date() },
   });
