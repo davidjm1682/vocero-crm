@@ -298,6 +298,8 @@ function ProfileSection({
   onSave: (patch: Partial<Profile>) => Promise<boolean>;
 }) {
   const [form, setForm] = useState(profile);
+  // El aviso va junto al botón: el de la cabecera queda fuera de pantalla.
+  const [estado, setEstado] = useState<"listo" | "guardando" | "guardado" | "error">("listo");
   useEffect(() => setForm(profile), [profile]);
 
   return (
@@ -388,25 +390,40 @@ function ProfileSection({
             Vacío = nunca: la conversación sigue con tu equipo hasta que reactives la IA a mano.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            // 034 — Solo lo de esta tarjeta: el formulario guarda una copia
-            // del perfil de cuando se abrió, y mandarla entera pisaría las
-            // herramientas cambiadas después en la tarjeta del rol.
-            const { name, tone, instructions, escalationRules, greeting, reactivateAfterHours } =
-              form;
-            void onSave({
-              name,
-              tone,
-              instructions,
-              escalationRules,
-              greeting,
-              reactivateAfterHours,
-            });
-          }}
-        >
-          Guardar comportamiento
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            disabled={estado === "guardando"}
+            onClick={async () => {
+              // 034 — Solo lo de esta tarjeta: el formulario guarda una copia
+              // del perfil de cuando se abrió, y mandarla entera pisaría las
+              // herramientas cambiadas después en la tarjeta del rol.
+              const { name, tone, instructions, escalationRules, greeting, reactivateAfterHours } =
+                form;
+              setEstado("guardando");
+              const ok = await onSave({
+                name,
+                tone,
+                instructions,
+                escalationRules,
+                greeting,
+                reactivateAfterHours,
+              });
+              setEstado(ok ? "guardado" : "error");
+            }}
+          >
+            {estado === "guardando" ? "Guardando…" : "Guardar comportamiento"}
+          </Button>
+          {estado === "guardado" && (
+            <span role="status" className="text-sm text-primary">
+              Guardado ✓ El asistente lo aplica en unos 5 minutos.
+            </span>
+          )}
+          {estado === "error" && (
+            <span role="alert" className="text-sm text-destructive">
+              No se pudo guardar. Revisa los campos e inténtalo de nuevo.
+            </span>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
