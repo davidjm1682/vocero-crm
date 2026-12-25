@@ -11,6 +11,7 @@ import {
   soloHoraLocal,
 } from "@/server/avisos/formato";
 import { enviarRecordatorio } from "@/server/avisos/recordatorio";
+import { seguimientos } from "@/server/avisos/seguimiento";
 
 /**
  * Trabajo en segundo plano de los avisos: recordatorio de visita al cliente y
@@ -158,6 +159,7 @@ async function pasada(): Promise<void> {
   try {
     await recordatorios();
     await resumenDiario();
+    await seguimientos();
   } catch (err) {
     console.error("[avisos] la pasada falló:", err instanceof Error ? err.message : err);
   }

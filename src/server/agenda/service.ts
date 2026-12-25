@@ -461,7 +461,11 @@ export async function markBookingStatus(input: {
   try {
     await db
       .update(schema.booking)
-      .set({ status: input.status, updatedAt: new Date() })
+      .set({
+        status: input.status,
+        realizadaAt: input.status === "realizada" ? new Date() : null,
+        updatedAt: new Date(),
+      })
       .where(eq(schema.booking.id, booking.id));
   } catch (err) {
     // Reactivar a `realizada` un instante que otra cita ya ocupa.
