@@ -4,7 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { apiError, parseBody } from "@/lib/api";
 import { requireBotKey, resolveInstanceOrg } from "@/server/bot/auth";
 import { SendError, sendMediaMessage } from "@/server/inbox/send";
-import { descargarFoto, FotoError } from "@/server/propiedades-foto";
+import { obtenerFoto, FotoError } from "@/server/propiedades-foto";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   if (!enlace) return apiError(404, "sin_foto", "La propiedad no tiene fotos cargadas");
 
   try {
-    const foto = await descargarFoto(enlace);
+    const foto = await obtenerFoto(organizationId, enlace);
     const caption = ETIQUETA[ambiente] ? `${ETIQUETA[ambiente]} - ${p.nombre}` : p.nombre;
     const r = await sendMediaMessage({
       conversationId: body.data.conversationId,

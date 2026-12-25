@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import https from "node:https";
+import { esFotoSubida, PREFIJO_ARCHIVO } from "@/lib/fotos-propiedad";
+import { guardarMedia, leerMedia } from "@/lib/storage/medios";
 import { lookupPublico } from "@/server/inbox/descarga-remota";
 
 /**
@@ -76,4 +79,38 @@ export async function descargarFoto(
     return { data: r.body, mimeType: r.tipo };
   }
   throw new FotoError("Demasiadas redirecciones");
+}
+
+/** El tipo real según los primeros bytes: no se cree el que declara el navegador. */
+function tipoDeImagen(data: Buffer): { mimeType: string; ext: "jpg" | "png" } | null {
+  if (data.length > 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) {
+    return { mimeType: "image/jpeg", ext: "jpg" };
+  }
+  if (data.length > 8 && data.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) {
+    return { mimeType: "image/png", ext: "png" };
+  }
+  return null;
+}
+
+/** Guarda una foto subida y devuelve la referencia `archivo:…` para la ficha. */
+export async function guardarFotoSubida(organizationId: string, data: Buffer): Promise<string> {
+  if (data.byteLength > TOPE_BYTES) throw new FotoError("La foto pesa más de 5 MB");
+  const tipo = tipoDeImagen(data);
+  if (!tipo) throw new FotoError("El archivo no es una foto JPEG o PNG");
+  const nombre = `propfoto_${randomUUID()}.${tipo.ext}`;
+  await guardarMedia(organizationId, nombre, data, tipo.mimeType);
+  return `${PREFIJO_ARCHIVO}${nombre}`;
+}
+
+/** La foto de una ficha, venga de un archivo subido o de un enlace. */
+export async function obtenerFoto(
+  organizationId: string,
+  valor: string
+): Promise<{ data: Buffer; mimeType: string }> {
+  if (!valor.startsWith(PREFIJO_ARCHIVO)) return descargarFoto(valor);
+  if (!esFotoSubida(valor)) throw new FotoError("La referencia de la foto no es válida");
+  const data = await leerMedia(organizationId, valor.slice(PREFIJO_ARCHIVO.length)).catch(() => null);
+  const tipo = data ? tipoDeImagen(data) : null;
+  if (!data || !tipo) throw new FotoError("No se encontró el archivo de la foto");
+  return { data, mimeType: tipo.mimeType };
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CampoFoto } from "@/components/settings/campo-foto";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -293,12 +294,13 @@ export function PropiedadesClient() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {(["fotoPortada", "fotoLiving", "fotoDormitorio", "fotoCocina"] as const).map((k) => (
-                  <div key={k} className="space-y-1.5">
-                    <Label htmlFor={`pr-${k}`}>
-                      Foto {k === "fotoPortada" ? "principal" : k === "fotoLiving" ? "del living" : k === "fotoDormitorio" ? "del dormitorio" : "de la cocina"} (enlace)
-                    </Label>
-                    <Input id={`pr-${k}`} value={f[k]} onChange={set(k)} maxLength={1000} placeholder="https://…" />
-                  </div>
+                  <CampoFoto
+                    key={k}
+                    id={`pr-${k}`}
+                    etiqueta={`Foto ${k === "fotoPortada" ? "principal" : k === "fotoLiving" ? "del living" : k === "fotoDormitorio" ? "del dormitorio" : "de la cocina"}`}
+                    valor={f[k]}
+                    onChange={(v) => setF((prev) => ({ ...prev, [k]: v }))}
+                  />
                 ))}
               </div>
               <div className="flex items-center gap-2">

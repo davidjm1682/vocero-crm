@@ -1,3 +1,4 @@
+import { esFotoSubida } from "@/lib/fotos-propiedad";
 import { and, asc, count, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
@@ -46,7 +47,9 @@ const urlOpcional = z
   .optional()
   .nullable()
   .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^https?:\/\//i.test(v), { message: "la foto debe ser un enlace http(s)" });
+  .refine((v) => v === null || /^https?:\/\//i.test(v) || esFotoSubida(v), {
+    message: "la foto debe ser un archivo subido o un enlace http(s)",
+  });
 
 const enteroOpcional = z
   .number()
@@ -207,6 +210,10 @@ export async function buscarPropiedades(
       }
       if (dto.operacion === "arriendo" && dto.moneda === "UF") {
         avisos.push("Arriendo en UF: no conviertas a pesos, no hay valor de UF en el sistema.");
+      }
+      // El modelo solo necesita saber que hay foto, no el nombre del archivo.
+      for (const k of ["fotoPortada", "fotoLiving", "fotoDormitorio", "fotoCocina"] as const) {
+        if (dto[k] && esFotoSubida(dto[k])) dto[k] = "cargada";
       }
       return { ...dto, costoMensualTotalClp: costoMensualTotalClp(dto), avisos };
     });
