@@ -1,4 +1,5 @@
 import { BSUID_PREFIX, type ResolvedIdentity } from "@/server/inbox/identity";
+import { anuncioDeWhatsapp, type AnuncioDeOrigen } from "@/server/attribution/referral";
 import { ingestInboundMessage, type MediaInput } from "@/server/inbox/ingest";
 import { ingerirPartes } from "@/server/inbox/partes";
 import { splitInbound, type RemoteAttachment } from "@/server/inbox/remote-media";
@@ -34,6 +35,8 @@ type WaZernioEvent = ZernioEvent & {
   };
   metadata?: {
     buttonPayload?: string | null;
+    /** El `referral` de Meta tal cual: solo si el cliente llegó por un anuncio. */
+    referral?: unknown;
     quotedMessageId?: string | null;
     quotedMessage?: { messageId?: string; platformMessageId?: string } | null;
     location?: { latitude?: unknown; longitude?: unknown; name?: unknown; address?: unknown } | null;
@@ -63,6 +66,8 @@ export type WhatsappZernioInbound = {
   attachments: RemoteAttachment[];
   location: { latitude: number; longitude: number; name?: string; address?: string } | null;
   contacts: unknown[] | null;
+  /** De qué anuncio de clic a WhatsApp llegó, si llegó de uno. */
+  anuncio: AnuncioDeOrigen | null;
 };
 
 const ATTACHMENT_TYPE: Record<string, string> = {
@@ -154,6 +159,7 @@ export function normalizeZernioWhatsappEvent(payload: unknown): WhatsappZernioIn
       attachments,
       location,
       contacts,
+      anuncio: anuncioDeWhatsapp(meta.referral),
     },
   ];
 }
@@ -210,6 +216,7 @@ export async function processZernioWhatsappEvent(payload: unknown): Promise<void
       timestamp: m.timestamp,
       threadRef: m.threadRef,
       replyToWaMessageId: m.replyTo,
+      anuncio: m.anuncio,
     };
 
     if (m.type === "location" || m.type === "contacts") {

@@ -283,3 +283,25 @@ describe("080 · lo que NO se ingiere", () => {
     }
   });
 });
+
+describe("080 · entrada de WhatsApp por Zernio: anuncio de origen", () => {
+  // Zernio pasa el `referral` de Meta tal cual en `metadata.referral`.
+  const referral = {
+    source_id: "120000000000000000",
+    source_type: "ad",
+    source_url: "https://fb.me/abc",
+    headline: "Casas en La Reina",
+    ctwa_clid: "clic-de-prueba",
+  };
+
+  it("el primer mensaje de un anuncio conserva de qué anuncio vino", () => {
+    const m = uno(evento({ text: "Hola" }, { metadata: { referral } }));
+    expect(m.anuncio?.sourceId).toBe("120000000000000000");
+    expect(m.anuncio?.headline).toBe("Casas en La Reina");
+    expect(m.anuncio?.ctwaClid).toBe("clic-de-prueba");
+  });
+
+  it("sin referral no inventa ningún anuncio", () => {
+    expect(uno(evento({ text: "Hola" })).anuncio).toBeNull();
+  });
+});
